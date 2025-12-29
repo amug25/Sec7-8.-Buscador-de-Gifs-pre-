@@ -4,6 +4,7 @@ import { environment } from '@environments/environment';
 import type { GiphyResponse } from '../interfaces/giphy.interfaces';
 import { Gif } from '../interfaces/gif.interface';
 import { GifMapper } from '../mapper/gif.mapper';
+import { map } from 'rxjs';
 
 @Injectable({ providedIn: 'root' })
 export class GifService {
@@ -36,7 +37,7 @@ export class GifService {
   searchGifs(query: string) {
     //Hacemos peticion http al endpoint respectivo, mandamos el query y nos suscribimos al mismo.
     // Respuesta en consola
-    this.http
+    return this.http
       .get<GiphyResponse>(`${environment.giphyUrl}/gifs/search`, {
         params: {
           api_key: environment.giphyApiKey,
@@ -44,11 +45,18 @@ export class GifService {
           q: query,
         },
       })
-      .subscribe((respuestaPeticion) => {
-        //el subscribe le está diciendo que cuando llegue la respuesta ejecute lo siguiente. Porque pedirlo no es inmediato
-        const gifs = GifMapper.mapGiphyItemsToGifArray(respuestaPeticion.data);
+      .pipe(
+        map(({ data }) => data),
+        map((items) => GifMapper.mapGiphyItemsToGifArray(items))
+      ); //el tap me permite como un efecto secundario
+    //el map me permiteobtener un valor transformado. Barre los valores de mi respuesta y regresa una transformación diferente
+    //por sí mismo el valor que recibe de argumento es el valor de la respuesta/operador anterior
 
-        console.log({ search: gifs });
-      });
+    // .subscribe((respuestaPeticion) => {
+    //   //el subscribe le está diciendo que cuando llegue la respuesta ejecute lo siguiente. Porque pedirlo no es inmediato
+    //   const gifs = GifMapper.mapGiphyItemsToGifArray(respuestaPeticion.data);
+
+    //   console.log({ search: gifs });
+    // });
   }
 }
