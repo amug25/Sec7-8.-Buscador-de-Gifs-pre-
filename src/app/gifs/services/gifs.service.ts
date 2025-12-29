@@ -36,6 +36,19 @@ export class GifService {
   searchGifs(query: string) {
     //Hacemos peticion http al endpoint respectivo, mandamos el query y nos suscribimos al mismo.
     // Respuesta en consola
-    this.http.get;
+    this.http
+      .get<GiphyResponse>(`${environment.giphyUrl}/gifs/search`, {
+        params: {
+          api_key: environment.giphyApiKey,
+          limit: 20,
+          q: query,
+        },
+      })
+      .subscribe((respuestaPeticion) => {
+        //el subscribe le está diciendo que cuando llegue la respuesta ejecute lo siguiente. Porque pedirlo no es inmediato
+        const gifs = GifMapper.mapGiphyItemsToGifArray(respuestaPeticion.data);
+
+        console.log({ search: gifs });
+      });
   }
 }
