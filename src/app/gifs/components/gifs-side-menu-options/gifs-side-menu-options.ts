@@ -1,5 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
+import { GifService } from '../../services/gifs.service';
 
 interface MenuOption {
   icon: string;
@@ -14,6 +15,8 @@ interface MenuOption {
   templateUrl: './gifs-side-menu-options.html',
 })
 export class SideMenuOptions {
+  gifService = inject(GifService);
+
   menuOptions: MenuOption[] = [
     {
       icon: 'fa-solid fa-chart-line',
@@ -29,3 +32,5 @@ export class SideMenuOptions {
     },
   ];
 }
+
+//iNYECTAR DEL servicio el searchHistoryKeys para crear las opciones del menú debajo del for
